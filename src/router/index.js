@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import Login from '../views/Login.vue'
 import Dashboard from '../views/Dashboard.vue'
 import PDV from '../views/PDV.vue'
 import Vendas from '../views/Vendas.vue'
@@ -9,7 +10,8 @@ import Barbeiro from '../views/Barbeiro.vue'
 import Recepcionista from '../views/Recepcionista.vue'
 
 const routes = [
-  { path: '/', redirect: '/admin' },
+  { path: '/', redirect: '/login' },
+  { path: '/login', component: Login, meta: { title: 'Acesso - BarberStyle' } },
   { path: '/admin', component: Admin, meta: { title: 'Gestão - Admin' } },
   { path: '/recepcao', component: Recepcionista, meta: { title: 'Recepção' } },
   { path: '/barbeiro', component: Barbeiro, meta: { title: 'Painel do Barbeiro' } },

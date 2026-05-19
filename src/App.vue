@@ -21,6 +21,7 @@ import {
 
 const route = useRoute()
 const pageTitle = computed(() => route.meta.title || 'Barbearia')
+const isAuthPage = computed(() => route.path === '/login')
 const pageSubtitle = computed(() => {
   const map = {
     '/admin': 'Gerencie barbeiros e serviços',
@@ -47,12 +48,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="app-layout">
+  <div class="app-layout" :class="{ 'is-auth-page': isAuthPage }">
     <!-- Mobile Sidebar Overlay -->
-    <div class="sidebar-overlay" :class="{ 'is-active': isSidebarOpen }" @click="closeSidebar"></div>
+    <div v-if="!isAuthPage" class="sidebar-overlay" :class="{ 'is-active': isSidebarOpen }" @click="closeSidebar"></div>
 
     <!-- Sidebar -->
-    <aside class="sidebar" :class="{ 'is-open': isSidebarOpen }">
+    <aside v-if="!isAuthPage" class="sidebar" :class="{ 'is-open': isSidebarOpen }">
 
       <!-- Brand -->
       <div class="brand">
@@ -136,7 +137,7 @@ onMounted(() => {
 
     <!-- Main Content -->
     <main class="main-content">
-      <header class="topbar">
+      <header v-if="!isAuthPage" class="topbar">
         <div class="header-left">
           <button class="mobile-menu-btn" @click="toggleSidebar">
             <Menu size="22" />
@@ -168,13 +169,13 @@ onMounted(() => {
         </div>
       </header>
 
-      <div class="page-content">
+      <div class="page-content" :class="{ 'no-padding': isAuthPage }">
         <router-view></router-view>
       </div>
     </main>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <div class="mobile-bottom-nav">
+    <div v-if="!isAuthPage" class="mobile-bottom-nav">
       <router-link to="/cliente" class="mobile-nav-item" active-class="active">
         <User size="18" />
         <span>Agendar</span>
@@ -245,6 +246,12 @@ a { text-decoration: none; color: inherit; }
   display: flex;
   height: 100vh;
   overflow: hidden;
+}
+.app-layout.is-auth-page {
+  background-color: #0b0f19;
+}
+.page-content.no-padding {
+  padding: 0 !important;
 }
 
 /* ===================== SIDEBAR ===================== */
