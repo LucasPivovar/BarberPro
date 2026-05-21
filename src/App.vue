@@ -15,34 +15,78 @@ import {
   ChevronRight,
   LayoutDashboard,
   ShoppingCart,
-  Receipt,
-  BadgePercent
+  BadgePercent,
+  Settings,
+  Handshake
 } from 'lucide-vue-next'
 
 const route = useRoute()
-const pageTitle = computed(() => route.meta.title || 'Barbearia')
+const pageTitle = computed(() => route.meta.title || 'SaaS Gestão')
 const isAuthPage = computed(() => route.path === '/login')
 const pageSubtitle = computed(() => {
   const map = {
-    '/admin': 'Gerencie barbeiros e serviços',
+    '/admin': 'Gerencie parceiros e serviços',
     '/recepcao': 'Controle de agendamentos e presença',
     '/barbeiro': 'Sua agenda e comissões do dia',
     '/cliente': 'Agende seu próximo horário',
     '/dashboard': 'Visão geral do faturamento e métricas',
-    '/pdv': 'Frente de Caixa e Venda de Cosméticos',
+    '/pdv': 'Frente de Caixa e Venda de Produtos',
     '/vendas': 'Histórico e auditoria de vendas',
     '/comissoes': 'Acompanhamento de comissões e metas',
+    '/configuracoes': 'Personalize cores, logotipo e identidade',
   }
-  return map[route.path] || 'Barber Style'
+  return map[route.path] || 'Sistema de Gestão'
 })
 
 const isSidebarOpen = ref(false)
 const toggleSidebar = () => { isSidebarOpen.value = !isSidebarOpen.value }
-const closeSidebar = () => { isSidebarOpen.value = false }
+const closeSidebar  = () => { isSidebarOpen.value = false }
+
+// ── Brand from localStorage ──────────────────────────────────────────
+const brandName    = ref('BarberStyle')
+const brandTagline = ref('Sistema de Gestão')
+const logoUrl      = ref('')
+
+function loadBrand() {
+  const stored = localStorage.getItem('sassConfig')
+  if (stored) {
+    const cfg = JSON.parse(stored)
+    brandName.value    = cfg.brandName    || 'BarberStyle'
+    brandTagline.value = cfg.brandTagline || 'Sistema de Gestão'
+    logoUrl.value      = cfg.logoUrl      || ''
+    applyTheme(cfg)
+  }
+}
+
+function applyTheme(cfg) {
+  const root = document.documentElement
+  if (cfg.primaryColor) root.style.setProperty('--primary', cfg.primaryColor)
+  if (cfg.primaryHover) root.style.setProperty('--primary-hover', cfg.primaryHover)
+  if (cfg.primaryLight) root.style.setProperty('--primary-light', cfg.primaryLight)
+  if (cfg.sidebarBg)    root.style.setProperty('--sidebar-bg', cfg.sidebarBg)
+  if (cfg.primaryColor) {
+    const r = parseInt(cfg.primaryColor.slice(1, 3), 16)
+    const g = parseInt(cfg.primaryColor.slice(3, 5), 16)
+    const b = parseInt(cfg.primaryColor.slice(5, 7), 16)
+    root.style.setProperty('--sidebar-active-bg', `rgba(${r},${g},${b},0.12)`)
+    root.style.setProperty('--sidebar-active-text', cfg.primaryColor)
+  }
+}
 
 onMounted(() => {
+  loadBrand()
+
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1024) isSidebarOpen.value = false
+  })
+
+  // Listen for live config changes from Configuracoes.vue
+  window.addEventListener('sass-config-updated', (e) => {
+    const cfg = e.detail
+    brandName.value    = cfg.brandName    || 'BarberStyle'
+    brandTagline.value = cfg.brandTagline || 'Sistema de Gestão'
+    logoUrl.value      = cfg.logoUrl      || ''
+    applyTheme(cfg)
   })
 })
 </script>
@@ -58,11 +102,12 @@ onMounted(() => {
       <!-- Brand -->
       <div class="brand">
         <div class="brand-logo">
-          <Scissors size="22" />
+          <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="brand-logo-img" />
+          <Scissors v-else size="22" />
         </div>
         <div class="brand-text">
-          <h2>Barber<span>Style</span></h2>
-          <p>Sistema de Gestão</p>
+          <h2>{{ brandName.split(' ')[0] }}<span>{{ brandName.split(' ').slice(1).join(' ') || '' }}</span></h2>
+          <p>{{ brandTagline }}</p>
         </div>
         <button class="mobile-close-btn" @click="closeSidebar">
           <X size="20" />
@@ -71,7 +116,7 @@ onMounted(() => {
 
       <!-- Nav Menu -->
       <nav class="nav-menu">
-        
+
         <!-- OPERACIONAL -->
         <p class="menu-label">Operacional</p>
         <router-link to="/cliente" class="nav-item" active-class="active" @click="closeSidebar">
@@ -97,19 +142,19 @@ onMounted(() => {
           <span class="nav-text">Dashboard</span>
           <ChevronRight size="14" class="nav-arrow" />
         </router-link>
-        <router-link to="/vendas" class="nav-item" active-class="active" @click="closeSidebar">
-          <span class="nav-icon"><Receipt size="18" /></span>
-          <span class="nav-text">Histórico Vendas</span>
+        <router-link to="/admin" class="nav-item" active-class="active" @click="closeSidebar">
+          <span class="nav-icon"><Handshake size="18" /></span>
+          <span class="nav-text">Parceiros & Serviços</span>
           <ChevronRight size="14" class="nav-arrow" />
         </router-link>
-        <router-link to="/admin" class="nav-item" active-class="active" @click="closeSidebar">
-          <span class="nav-icon"><UserCog size="18" /></span>
-          <span class="nav-text">Barbeiros & Serviços</span>
+        <router-link to="/configuracoes" class="nav-item" active-class="active" @click="closeSidebar">
+          <span class="nav-icon"><Settings size="18" /></span>
+          <span class="nav-text">Configurações</span>
           <ChevronRight size="14" class="nav-arrow" />
         </router-link>
 
-        <!-- PESSOAL (BARBEIRO) -->
-        <p class="menu-label mt-4">Painel do Barbeiro</p>
+        <!-- PAINEL DO PARCEIRO -->
+        <p class="menu-label mt-4">Painel do Parceiro</p>
         <router-link to="/barbeiro" class="nav-item" active-class="active" @click="closeSidebar">
           <span class="nav-icon"><Calendar size="18" /></span>
           <span class="nav-text">Minha Agenda</span>
@@ -271,7 +316,7 @@ a { text-decoration: none; color: inherit; }
   display: flex;
   flex-direction: column;
   z-index: 50;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, background 0.4s ease;
   flex-shrink: 0;
 }
 
@@ -285,13 +330,16 @@ a { text-decoration: none; color: inherit; }
 }
 .brand-logo {
   width: 40px; height: 40px;
-  background: linear-gradient(135deg, var(--primary), #ea580c);
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
   border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;
   color: white;
   box-shadow: 0 4px 12px rgba(249,115,22,0.35);
   flex-shrink: 0;
+  overflow: hidden;
+  transition: background 0.4s ease;
 }
+.brand-logo-img { width: 100%; height: 100%; object-fit: cover; }
 .brand-text { flex: 1; }
 .brand-text h2 {
   font-size: 1.125rem;
@@ -327,6 +375,7 @@ a { text-decoration: none; color: inherit; }
   font-weight: 700;
   margin: 0 0.5rem 0.5rem;
 }
+.mt-4 { margin-top: 1rem; }
 .nav-item {
   display: flex; align-items: center;
   gap: 0.75rem;
@@ -384,7 +433,7 @@ a { text-decoration: none; color: inherit; }
 .user-avatar {
   width: 36px; height: 36px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--primary), #ea580c);
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
   color: white;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: 0.8rem;
@@ -512,7 +561,7 @@ a { text-decoration: none; color: inherit; }
 .header-avatar {
   width: 32px; height: 32px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--primary), #ea580c);
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
   color: white; font-weight: 700; font-size: 0.8rem;
   display: flex; align-items: center; justify-content: center;
 }
@@ -540,36 +589,19 @@ a { text-decoration: none; color: inherit; }
 }
 
 .mobile-nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
   gap: 3px;
   color: #94a3b8;
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: 0.65rem; font-weight: 600;
   text-decoration: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  flex: 1;
-  height: 100%;
+  background: none; border: none; cursor: pointer;
+  flex: 1; height: 100%;
   transition: all 0.2s ease;
 }
-
-.mobile-nav-item svg {
-  color: #94a3b8;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.mobile-nav-item.active,
-.mobile-nav-item.active svg {
-  color: var(--primary);
-}
-
-.mobile-nav-item:active svg {
-  transform: scale(0.85);
-}
+.mobile-nav-item svg { color: #94a3b8; transition: transform 0.2s ease, color 0.2s ease; }
+.mobile-nav-item.active, .mobile-nav-item.active svg { color: var(--primary); }
+.mobile-nav-item:active svg { transform: scale(0.85); }
 
 /* ===================== RESPONSIVE ===================== */
 @media (max-width: 1024px) {
@@ -584,7 +616,7 @@ a { text-decoration: none; color: inherit; }
 
 @media (max-width: 768px) {
   .topbar { padding: 0 1rem; height: 72px; }
-  .page-content { padding: 1rem; padding-bottom: 80px; } /* Prevent content override by bottom nav */
+  .page-content { padding: 1rem; padding-bottom: 80px; }
   .hidden-mobile { display: none !important; }
   .mobile-bottom-nav { display: flex; }
 }

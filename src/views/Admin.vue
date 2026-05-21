@@ -1,8 +1,8 @@
 <script setup>
 import { ref } from 'vue'
-import { Plus, Users, Scissors, Image as ImageIcon, Trash2 } from 'lucide-vue-next'
+import { Plus, Handshake, Scissors, Trash2 } from 'lucide-vue-next'
 
-const barbers = ref([
+const partners = ref([
   { id: 1, name: 'João Silva', photo: 'https://i.pravatar.cc/150?u=joao' },
   { id: 2, name: 'Marcos Paulo', photo: 'https://i.pravatar.cc/150?u=marcos' }
 ])
@@ -12,22 +12,22 @@ const services = ref([
   { id: 2, name: 'Barba Terapia', price: 35.0, photo: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=150&q=80' }
 ])
 
-const newBarber = ref({ name: '', photo: '' })
+const newPartner = ref({ name: '', photo: '' })
 const newService = ref({ name: '', price: '', photo: '' })
 
-const addBarber = () => {
-  if (newBarber.value.name) {
-    barbers.value.push({
+const addPartner = () => {
+  if (newPartner.value.name) {
+    partners.value.push({
       id: Date.now(),
-      name: newBarber.value.name,
-      photo: newBarber.value.photo || `https://i.pravatar.cc/150?u=${Date.now()}`
+      name: newPartner.value.name,
+      photo: newPartner.value.photo || `https://i.pravatar.cc/150?u=${Date.now()}`
     })
-    newBarber.value = { name: '', photo: '' }
+    newPartner.value = { name: '', photo: '' }
   }
 }
 
-const removeBarber = (id) => {
-  barbers.value = barbers.value.filter(b => b.id !== id)
+const removePartner = (id) => {
+  partners.value = partners.value.filter(p => p.id !== id)
 }
 
 const addService = () => {
@@ -50,48 +50,49 @@ const removeService = (id) => {
 <template>
   <div class="admin-dashboard container-fluid">
     <div class="grid-responsive">
-      <!-- Gerenciar Barbeiros -->
+      <!-- Gerenciar Parceiros -->
       <div class="card flex flex-col h-full">
         <div class="card-header">
-          <Users size="20" />
-          <h2>Gerenciar Barbeiros</h2>
+          <Handshake size="20" />
+          <h2>Gerenciar Parceiros</h2>
         </div>
-        
-        <form @submit.prevent="addBarber" class="add-form">
+
+        <form @submit.prevent="addPartner" class="add-form">
           <div class="form-group">
-            <input v-model="newBarber.name" type="text" class="form-control" placeholder="Nome do Barbeiro" required />
+            <input v-model="newPartner.name" type="text" class="form-control" placeholder="Nome do Parceiro" required />
           </div>
           <div class="form-group">
-            <input v-model="newBarber.photo" type="url" class="form-control" placeholder="URL da Foto (opcional)" />
+            <input v-model="newPartner.photo" type="url" class="form-control" placeholder="URL da Foto (opcional)" />
           </div>
           <button type="submit" class="btn btn-primary w-full">
-            <Plus size="16" /> Adicionar Profissional
+            <Plus size="16" /> Adicionar Parceiro
           </button>
         </form>
 
         <div class="list-container">
-          <div v-for="barber in barbers" :key="barber.id" class="list-item">
-            <img :src="barber.photo" :alt="barber.name" class="avatar-img" />
+          <div v-for="partner in partners" :key="partner.id" class="list-item">
+            <img :src="partner.photo" :alt="partner.name" class="avatar-img" />
             <div class="item-info">
-              <strong class="font-semibold">{{ barber.name }}</strong>
+              <strong class="font-semibold">{{ partner.name }}</strong>
+              <span class="partner-role">Parceiro</span>
             </div>
-            <button @click="removeBarber(barber.id)" class="btn-icon btn-danger-icon" aria-label="Remover">
+            <button @click="removePartner(partner.id)" class="btn-icon btn-danger-icon" aria-label="Remover">
               <Trash2 size="16" />
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Gerenciar Cortes/Serviços -->
+      <!-- Gerenciar Serviços -->
       <div class="card flex flex-col h-full">
         <div class="card-header">
           <Scissors size="20" />
           <h2>Gerenciar Serviços</h2>
         </div>
-        
+
         <form @submit.prevent="addService" class="add-form">
           <div class="form-group">
-            <input v-model="newService.name" type="text" class="form-control" placeholder="Nome do Corte/Serviço" required />
+            <input v-model="newService.name" type="text" class="form-control" placeholder="Nome do Serviço" required />
           </div>
           <div class="form-group">
             <input v-model="newService.price" type="number" step="0.01" class="form-control" placeholder="Preço (R$)" required />
@@ -181,6 +182,11 @@ const removeService = (id) => {
   font-weight: 700;
   font-size: 0.875rem;
   margin-top: 0.25rem;
+}
+.partner-role {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
 }
 
 @media (max-width: 768px) {
